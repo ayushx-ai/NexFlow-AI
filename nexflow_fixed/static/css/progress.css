@@ -1,0 +1,147 @@
+/* Progress Page Styles */
+
+/* Summary Cards */
+.progress-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.progress-card {
+  padding: var(--spacing-md);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  text-align: center;
+  border: 1px solid var(--color-border);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.progress-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-value {
+  font-family: 'Manrope', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-fire-red);
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Progress Stages */
+.progress-stages {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.progress-stage {
+  padding: var(--spacing-lg);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-lg);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.progress-stage:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.progress-stage-completed {
+  border-left: 4px solid var(--color-fire-red);
+  background: rgba(190, 29, 45, 0.05);
+}
+
+.progress-stage-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.progress-stage-number {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-fire-red);
+  min-width: 28px;
+  text-align: center;
+}
+
+.progress-stage-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-deep-black);
+}
+
+.progress-stage-milestone {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-stage-completion {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  margin-top: var(--spacing-xs);
+}
+
+/* Actions */
+.progress-actions {
+  margin-top: var(--spacing-2xl);
+  text-align: center;
+}
+
+.resume-btn {
+  padding: var(--spacing-md) var(--spacing-2xl);
+  font-size: 1rem;
+}
+
+/* Empty state */
+.empty-state-progress {
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  color: var(--color-text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .progress-container {
+    padding: var(--spacing-md);
+  }
+
+  .progress-stage {
+    padding: var(--spacing-md);
+  }
+
+  .resume-btn {
+    width: 100%;
+    padding: var(--spacing-md);
+  }
+}
+
+/* Focus states */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-fire-red);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .progress-stage {
+    transition: none;
+  }
+}

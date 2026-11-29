@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme_name }}">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Progress - NexFlow AI</title>
+  <meta name="description" content="Track your learning milestones">
+
+  <!-- Favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='images/logo/nexflow-icon.svg') }}" type="image/svg+xml">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS Variables -->
+  {% include 'css/variables.css' %}
+  {% include 'css/components.css' %}
+  {% include 'css/progress.css' %}
+
+  <!-- Main styles -->
+  <style>
+    :root {
+      /* Light theme variables set by JS */
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Dark theme variables set by JS */
+      }
+    }
+
+    body {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Theme toggle -->
+  <button
+    id="theme-toggle"
+    class="theme-toggle"
+    aria-label="Toggle theme"
+    title="Toggle theme"
+    accesskey="t">
+    <svg id="theme-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+    <svg id="theme-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+    </svg>
+  </button>
+
+  <!-- Progress container -->
+  <div class="progress-container">
+
+    <!-- Header -->
+    <header class="progress-header">
+      <div class="progress-header-brand">
+        <img src="{{ url_for('static', filename='images/logo/nexflow-logo.png') }}" alt="NexFlow AI Logo" class="brand-logo">
+        <span class="brand-text">NexFlow AI</span>
+      </div>
+      <div class="progress-header-user">
+        <span id="progress-user-name" class="profile-user-name"></span>
+      </div>
+    </header>
+
+    <!-- Progress content -->
+    <main class="progress-content">
+      <div class="progress-header">
+        <h1 id="progress-title" class="progress-title">My Progress</h1>
+      </div>
+
+      <div class="progress-summary" id="progress-summary">
+        <!-- Summary cards will be injected here -->
+      </div>
+
+      <div class="progress-stages" id="progress-stages">
+        <!-- Stages will be injected here -->
+      </div>
+
+      <div class="progress-actions" style="margin-top: var(--spacing-2xl);">
+        <button class="btn btn-secondary" id="resume-btn">Resume Previous Roadmap</button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+</body>
+
+</html>
