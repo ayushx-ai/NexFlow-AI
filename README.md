@@ -1,4 +1,5 @@
 # NEXFLOW AI 
+<img width="1672" height="941" alt="NexFlow-AI Dino Tech Emblem" src="https://github.com/user-attachments/assets/d2ddc6c9-b11c-42b8-9648-5dcdd191f651" />
 
 ## 📋 PROJECT OVERVIEW
 **NexFlow AI** - AI-Powered Career Pathway & Decision Support System for Students 🎓
