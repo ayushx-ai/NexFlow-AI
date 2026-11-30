@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">{% endblock %}
+{% block body %}
+<header class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="/"><img src="{{ url_for('static', filename='images/logo/nexflow-icon.png') }}" alt="" width="38" height="38"><b>NexFlow <span>AI</span></b></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div class="nav-menu" id="nav-menu">
+      <nav class="nav-links" aria-label="Main">
+        <a href="#home" class="active">Home</a><a href="#how-it-works">How It Works</a><a href="#features">Features</a><a href="#about">About</a>
+      </nav>
+      <div class="nav-actions" style="margin-left:auto">
+        {% include '_theme_toggle.html' %}
+        {% if logged_in %}<a class="btn btn-primary btn-sm" href="/dashboard">Open Dashboard</a>
+        {% else %}<a class="btn btn-ghost btn-sm" href="/login">Login</a><a class="btn btn-primary btn-sm" href="/signup">Get Started</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>AI-powered career guidance</span>
+        <h1>Your Future. Your Path. <span class="hl">Your Next Move.</span></h1>
+        <p class="lead">Discover career pathways that match your skills, interests, education, and ambitions with personalised AI-powered guidance.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="{{ '/dashboard' if logged_in else '/signup' }}">Get Started <svg class="i"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-outline btn-lg" href="#how-it-works">Explore How It Works</a>
+        </div>
+        <div class="hero-points"><span><svg class="i"><use href="#i-check"/></svg>Transparent scoring</span><span><svg class="i"><use href="#i-check"/></svg>Free for students</span><span><svg class="i"><use href="#i-check"/></svg>Personal roadmap</span></div>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="mascot-card"><img src="{{ url_for('static', filename='images/logo/nexflow-mascot.webp') }}" alt="" width="440" height="440" fetchpriority="high"></div>
+        <div class="float-card b"><b>Top match</b><div class="row"><span>Data Analyst</span><span class="score">92</span></div><div class="bar thin" style="margin-top:.5rem"><i style="width:92%"></i></div></div>
+        <div class="float-card a"><b>Skill match</b>
+          <div class="row"><span>Skills</span><div class="bar thin"><i style="width:84%"></i></div></div>
+          <div class="row"><span>Interests</span><div class="bar thin"><i style="width:66%"></i></div></div>
+          <div class="row"><span>Goals</span><div class="bar thin"><i style="width:100%"></i></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="how-it-works">
+    <div class="container">
+      <div class="section-head reveal"><h2>How It Works</h2><p>Five simple steps from "I'm not sure" to a plan you can follow.</p></div>
+      <div class="steps">
+        <div class="step reveal"><div class="n">1</div><h3>Create Your Profile</h3><p>Add your education, skills, interests and goals.</p></div>
+        <div class="step reveal"><div class="n">2</div><h3>Analyze Your Skills</h3><p>See where you stand against what each career needs.</p></div>
+        <div class="step reveal"><div class="n">3</div><h3>Match Career Pathways</h3><p>A transparent scoring engine ranks every pathway.</p></div>
+        <div class="step reveal"><div class="n">4</div><h3>Understand AI Recommendations</h3><p>AI explains <em>why</em> a career fits and what is missing.</p></div>
+        <div class="step reveal"><div class="n">5</div><h3>Follow Your Roadmap</h3><p>Tick off milestones and track your progress.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal"><h2>Built to guide, not guess</h2><p>Everything you need to choose a direction and move towards it.</p></div>
+      <div class="features">
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-target"/></svg></div><h3>Personalized Career Matching</h3><p>Your skills, interests, education and goals are compared with 15 career pathways.</p></div>
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-trend"/></svg></div><h3>Intelligent Career Ranking</h3><p>A weighted score from 0 to 100 ranks every option, with a breakdown you can inspect.</p></div>
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-zap"/></svg></div><h3>AI-Powered Explanations</h3><p>Plain-language reasons for each recommendation. The AI explains - it never changes your score.</p></div>
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-layers"/></svg></div><h3>Skill Gap Identification</h3><p>See exactly which required skills you already have and which to learn next.</p></div>
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-map"/></svg></div><h3>Personalized Learning Roadmaps</h3><p>Stages, topics, projects and milestones shaped around your own gaps.</p></div>
+        <div class="card feature hoverable reveal"><div class="ico"><svg class="i"><use href="#i-chart"/></svg></div><h3>Progress Tracking</h3><p>Mark steps complete, see your percentage grow and resume anytime.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="about">
+    <div class="container about-grid">
+      <div class="reveal">
+        <h2>About NexFlow AI</h2>
+        <p>Students face too many career choices and generic advice that ignores who they are. NexFlow AI turns your own profile into clear, explainable next steps.</p>
+        <ul class="about-list">
+          <li><svg class="i"><use href="#i-check"/></svg>Rule-based scoring you can verify - no black box</li>
+          <li><svg class="i"><use href="#i-check"/></svg>AI that explains the result in simple language</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Honest about uncertainty when your profile is incomplete</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3>How a match score is calculated</h3>
+        <p class="muted" style="font-size:.9rem">Profile &rarr; Score &rarr; Rank &rarr; AI Explain &rarr; Guide</p>
+        <div class="bar-row"><span>Skills match</span><div class="bar"><i data-w="40"></i></div><span>40%</span></div>
+        <div class="bar-row"><span>Interests</span><div class="bar"><i data-w="25"></i></div><span>25%</span></div>
+        <div class="bar-row"><span>Education</span><div class="bar"><i data-w="15"></i></div><span>15%</span></div>
+        <div class="bar-row" style="margin-bottom:0"><span>Goals fit</span><div class="bar"><i data-w="20"></i></div><span>20%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><div class="cta-band reveal"><h2>Ready to find your next move?</h2><p>Create a free profile and get your first ranked recommendations in minutes.</p>
+    <a class="btn btn-primary btn-lg" href="{{ '/dashboard' if logged_in else '/signup' }}">Get Started <svg class="i"><use href="#i-arrow"/></svg></a></div></div></section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><a class="brand" href="/"><img src="{{ url_for('static', filename='images/logo/nexflow-icon.png') }}" alt="" width="38" height="38"><b>NexFlow <span>AI</span></b></a>
+        <p>AI-powered career pathway and decision-support system. Navigate Your Next.</p></div>
+      <div><h4>Explore</h4><ul><li><a href="#home">Home</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#features">Features</a></li><li><a href="#about">About</a></li></ul></div>
+      <div><h4>Account</h4><ul><li><a href="/login">Login</a></li><li><a href="/signup">Get Started</a></li><li>Contact: add your project email here</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 NexFlow AI. Academic project.</span><span>Recommendations are guidance, not guarantees.</span></div>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/landing.js') }}"></script>{% endblock %}

@@ -1,0 +1,38 @@
+/* NexFlow AI - Firelight Minimal design tokens. Every colour in the app comes from here. */
+:root {
+  /* brand */
+  --deep-black: #0B0B0B; --fire-red: #BF1D2D; --electric-orange: #FF7B00; --warm-cream: #FFF1E6; --charcoal: #3B3B3B;
+  --fire-red-hover: #A31826; --on-accent: #FFFFFF;
+
+  /* light theme (default) */
+  --bg: #FFF1E6; --bg-2: #FFFAF6; --card: #FFFFFF; --elevated: #FFF8F2;
+  --text: #0B0B0B; --text-2: #3B3B3B; --text-3: #6E625B;
+  --accent: #BF1D2D; --accent-2: #FF7B00; --accent-text: #BF1D2D; --border: #E8D8CD;
+  --accent-soft: rgba(191, 29, 45, 0.08); --accent-2-soft: rgba(255, 123, 0, 0.12);
+  --success: #1F8A4C; --success-soft: rgba(31, 138, 76, 0.12); --warning-soft: rgba(255, 123, 0, 0.14);
+  --shadow-sm: 0 1px 2px rgba(59, 40, 20, 0.06); --shadow-md: 0 6px 18px rgba(59, 40, 20, 0.09); --shadow-lg: 0 18px 44px rgba(59, 40, 20, 0.14);
+  --nav-bg: rgba(255, 241, 230, 0.82); --overlay: rgba(11, 11, 11, 0.5);
+  --track: #EFE0D4;
+
+  /* type */
+  --font-head: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* scale */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 5rem;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 26px; --r-full: 999px;
+  --t-fast: .15s ease; --t-med: .28s cubic-bezier(.2, .7, .2, 1);
+  --sidebar-w: 260px; --topbar-h: 64px; --maxw: 1180px;
+}
+
+/* dark theme - designed separately, not a simple inversion */
+:root[data-theme="dark"] {
+  --bg: #0B0B0B; --bg-2: #151515; --card: #1C1C1C; --elevated: #252525;
+  --text: #FFF1E6; --text-2: #D0C4BC; --text-3: #9A8E86;
+  --accent: #BF1D2D; --accent-2: #FF7B00; --accent-text: #FF6B6B; --border: #3B3B3B;
+  --accent-soft: rgba(191, 29, 45, 0.18); --accent-2-soft: rgba(255, 123, 0, 0.16);
+  --success: #3DC97C; --success-soft: rgba(61, 201, 124, 0.14); --warning-soft: rgba(255, 123, 0, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5); --shadow-md: 0 8px 22px rgba(0, 0, 0, .45); --shadow-lg: 0 22px 54px rgba(0, 0, 0, .6);
+  --nav-bg: rgba(11, 11, 11, 0.82); --overlay: rgba(0, 0, 0, 0.7);
+  --track: #2C2C2C;
+}

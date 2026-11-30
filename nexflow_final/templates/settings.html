@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}Settings - NexFlow AI{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p class="muted">Manage your account and appearance.</p></div></div>
+<div class="grid g-2" style="align-items:start">
+  <div>
+    <div class="card settings-section"><h3>Appearance</h3><p class="muted" style="font-size:.9rem">Your choice is saved on this device.</p>
+      <div class="seg" role="group" aria-label="Theme"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
+    <div class="card settings-section"><h3>Account</h3>
+      <div class="field"><label for="s-name">Full name</label><input class="input" id="s-name" maxlength="80"></div>
+      <div class="field"><label for="s-email">Email</label><input class="input" id="s-email" disabled></div>
+      <button class="btn btn-primary" id="name-btn">Save name</button></div>
+  </div>
+  <div>
+    <div class="card settings-section"><h3>Change password</h3>
+      <div class="field"><label for="pw-cur">Current password</label><input class="input" id="pw-cur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="pw-new">New password</label><input class="input" id="pw-new" type="password" autocomplete="new-password"><div class="field-hint">At least 8 characters with letters and numbers.</div></div>
+      <button class="btn btn-primary" id="pw-btn">Update password</button></div>
+    <div class="card settings-section"><h3>Danger zone</h3><p class="muted" style="font-size:.9rem">Deleting your account permanently removes your profile, recommendations and progress.</p>
+      <button class="btn btn-danger" id="del-open">Delete my account</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="del-modal" role="dialog" aria-modal="true" aria-labelledby="del-title"><div class="modal">
+  <h3 id="del-title">Delete your account?</h3><p>This cannot be undone. Enter your password to confirm.</p>
+  <div class="field"><input class="input" id="del-pw" type="password" placeholder="Your password" autocomplete="current-password" aria-label="Password"></div>
+  <div class="rec-actions" style="justify-content:flex-end"><button class="btn btn-outline" id="del-cancel">Cancel</button><button class="btn btn-danger" id="del-confirm">Delete account</button></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}

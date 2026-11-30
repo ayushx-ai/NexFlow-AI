@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block body %}
+{% set nav = [('dashboard','/dashboard','Overview','i-home'),('profile','/profile','My Profile','i-user'),('recommendations','/recommendations','Career Recommendations','i-target'),('guidance','/guidance','AI Guidance','i-zap'),('roadmap','/roadmap','Learning Roadmap','i-map'),('progress','/progress','My Progress','i-chart'),('settings','/settings','Settings','i-settings')] %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <a class="brand" href="/dashboard"><img src="{{ url_for('static', filename='images/logo/nexflow-icon.png') }}" alt="" width="38" height="38"><b>NexFlow <span>AI</span></b></a>
+    <nav class="side-nav">
+      {% for key, href, label, icon in nav %}<a href="{{ href }}" class="{{ 'active' if active == key }}" {% if active == key %}aria-current="page"{% endif %}><svg class="i"><use href="#{{ icon }}"/></svg>{{ label }}</a>{% endfor %}
+    </nav>
+    <div class="side-foot"><button type="button" data-logout><svg class="i"><use href="#i-logout"/></svg>Logout</button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-sm menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+      <h2>{% block page_title %}{% endblock %}</h2><span class="sp"></span>
+      {% include '_theme_toggle.html' %}
+      <div class="avatar" title="{{ g.user.name }}" aria-label="Signed in as {{ g.user.name }}">{{ (g.user.name or '?')[0]|upper }}</div>
+    </header>
+    <main class="content" id="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

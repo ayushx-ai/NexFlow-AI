@@ -1,0 +1,242 @@
+"""AI explanation layer.
+
+The rule-based engine decides scores and ranking. This module only *explains*
+them. It never changes a score. If the provider is not configured or the call
+fails, a structured rule-based fallback is returned and clearly labelled
+(`source: "fallback"`) - the app never pretends an AI answer was generated.
+
+Providers (AI_PROVIDER): gemini (default), openai (any OpenAI-compatible API via
+AI_BASE_URL), anthropic. Only the standard library is used for HTTP.
+"""
+import json
+import logging
+import re
+import urllib.error
+import urllib.request
+
+log = logging.getLogger("nexflow.ai")
+
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+OPENAI_BASE = "https://api.openai.com/v1"
+ANTHROPIC_BASE = "https://api.anthropic.com/v1"
+DEFAULT_MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-haiku-4-5"}
+RETIRED_GEMINI = re.compile(r"^gemini-(1\.\d|2\.0)")  # shut down by Google; auto-replaced
+
+_discovered = {}  # cache: api-key-hash -> model name
+
+FIELDS = ("career_explanation", "strengths", "skill_gaps", "recommended_skills", "learning_steps", "project_suggestions", "roadmap_summary")
+LIST_FIELDS = ("strengths", "skill_gaps", "recommended_skills", "learning_steps", "project_suggestions")
+
+
+class AIError(Exception):
+    pass
+
+
+# ----------------------------------------------------------------- helpers
+def _clean(s, n=600):
+    return re.sub(r"[<>]", "", str(s or "")).strip()[:n]
+
+
+def _http(url, payload=None, headers=None, timeout=30, method="POST"):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = e.read().decode()[:300]
+        except Exception:
+            pass
+        raise AIError(f"HTTP {e.code}: {body}") from e
+    except Exception as e:  # timeouts, DNS, bad JSON...
+        raise AIError(str(e)) from e
+
+
+def is_configured(cfg):
+    return bool(cfg.get("AI_API_KEY"))
+
+
+def provider_name(cfg):
+    p = cfg.get("AI_PROVIDER", "gemini")
+    if p in ("google", "gemini", "google_genai", "google-genai", "google_ai_studio"):
+        return "gemini"
+    if p in ("openai", "openai-compatible", "openai_compatible"):
+        return "openai"
+    if p in ("anthropic", "claude"):
+        return "anthropic"
+    return "gemini"
+
+
+# ----------------------------------------------------------------- prompt
+def build_prompt(profile, career, rec):
+    facts = {
+        "student": {
+            "education": profile["education"], "skills": profile["skills"], "interests": profile["interests"],
+            "goals": profile["career_goals"],
+        },
+        "career": {"title": career["title"], "description": career["description"], "required_skills": career["required_skills"],
+                   "tools": career.get("tools", []), "project_ideas": career.get("project_ideas", [])},
+        "rule_based_result": {
+            "rank": rec["rank"], "total_score": rec["total_score"], "category_scores": rec["category_scores"],
+            "matched_skills": rec["matched_skills"], "missing_skills": rec["missing_skills"],
+            "matched_interests": rec["matched_interests"], "factors": rec["factors"],
+        },
+    }
+    return (
+        "You are a friendly, honest career counsellor for a college student. "
+        "A rule-based engine has ALREADY scored and ranked careers. Explain its result; "
+        "do NOT change, recompute or invent any score or rank, and do not promise jobs or salaries.\n"
+        "Respond with ONE JSON object only (no markdown, no code fences) with exactly these keys:\n"
+        '{"career_explanation": string (3-4 simple sentences: why this career fits, using the facts), '
+        '"strengths": [string] (profile skills/interests that support it), '
+        '"skill_gaps": [string] (use the missing_skills given), '
+        '"recommended_skills": [string] (what to learn next, in order), '
+        '"learning_steps": [string] (4-6 concrete steps), '
+        '"project_suggestions": [string] (3 practical projects), '
+        '"roadmap_summary": string (2-3 sentences on how to move toward this career)}\n'
+        "Keep each list item under 25 words. Use plain, encouraging language.\n\nFACTS:\n" + json.dumps(facts, ensure_ascii=False)
+    )
+
+
+def parse_and_validate(text):
+    text = (text or "").strip()
+    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        raise AIError("AI did not return JSON")
+    try:
+        raw = json.loads(text[start:end + 1])
+    except json.JSONDecodeError as e:
+        raise AIError("AI returned invalid JSON") from e
+    out = {}
+    for f in FIELDS:
+        v = raw.get(f)
+        if f in LIST_FIELDS:
+            out[f] = [_clean(x, 220) for x in v if str(x).strip()][:8] if isinstance(v, list) else []
+        else:
+            out[f] = _clean(v, 900)
+    if not out["career_explanation"]:
+        raise AIError("AI response missing explanation")
+    return out
+
+
+# ----------------------------------------------------------------- providers
+def _gemini_models(cfg, base):
+    data = _http(f"{base}/models?pageSize=200", headers={"x-goog-api-key": cfg["AI_API_KEY"]}, method="GET", timeout=cfg.get("AI_TIMEOUT", 30))
+    best = []
+    for m in data.get("models", []):
+        name = m.get("name", "").replace("models/", "")
+        if "generateContent" not in m.get("supportedGenerationMethods", []):
+            continue
+        match = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash", name)
+        if match:
+            best.append((float(match.group(1)), name))
+    best.sort(reverse=True)
+    return [n for _, n in best]
+
+
+def _call_gemini(cfg, prompt):
+    base = (cfg.get("AI_BASE_URL") or GEMINI_BASE).rstrip("/")
+    key = cfg["AI_API_KEY"]
+    configured = cfg.get("AI_MODEL", "").strip()
+    cached = _discovered.get(key[-8:])
+    candidates = []
+    if configured and not RETIRED_GEMINI.match(configured):
+        candidates.append(configured)
+    if cached and cached not in candidates:
+        candidates.append(cached)
+    tried_discovery = False
+    last = None
+    while True:
+        for model in candidates:
+            try:
+                data = _http(f"{base}/models/{model}:generateContent",
+                             {"contents": [{"parts": [{"text": prompt}]}],
+                              "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}},
+                             {"x-goog-api-key": key}, cfg.get("AI_TIMEOUT", 30))
+                parts = data["candidates"][0]["content"]["parts"]
+                _discovered[key[-8:]] = model
+                return "".join(p.get("text", "") for p in parts), model
+            except AIError as e:
+                last = e
+                if not any(c in str(e) for c in ("HTTP 404", "HTTP 400", "not found", "no longer available")):
+                    raise
+            except (KeyError, IndexError) as e:
+                raise AIError("Unexpected Gemini response format") from e
+        if tried_discovery:
+            raise last or AIError("No usable Gemini model found")
+        tried_discovery = True  # configured model retired/unknown -> ask Google what is available now
+        candidates = [m for m in _gemini_models(cfg, base) if m not in candidates][:3]
+        if not candidates:
+            raise last or AIError("No Gemini model available for this API key")
+
+
+def _call_openai(cfg, prompt):
+    base = (cfg.get("AI_BASE_URL") or OPENAI_BASE).rstrip("/")
+    model = cfg.get("AI_MODEL") or DEFAULT_MODELS["openai"]
+    data = _http(f"{base}/chat/completions",
+                 {"model": model, "temperature": 0.4, "response_format": {"type": "json_object"},
+                  "messages": [{"role": "user", "content": prompt}]},
+                 {"Authorization": "Bearer " + cfg["AI_API_KEY"]}, cfg.get("AI_TIMEOUT", 30))
+    try:
+        return data["choices"][0]["message"]["content"], model
+    except (KeyError, IndexError) as e:
+        raise AIError("Unexpected OpenAI response format") from e
+
+
+def _call_anthropic(cfg, prompt):
+    base = (cfg.get("AI_BASE_URL") or ANTHROPIC_BASE).rstrip("/")
+    model = cfg.get("AI_MODEL") or DEFAULT_MODELS["anthropic"]
+    data = _http(f"{base}/messages",
+                 {"model": model, "max_tokens": 1500, "messages": [{"role": "user", "content": prompt}]},
+                 {"x-api-key": cfg["AI_API_KEY"], "anthropic-version": "2023-06-01"}, cfg.get("AI_TIMEOUT", 30))
+    try:
+        return "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text"), model
+    except (KeyError, TypeError) as e:
+        raise AIError("Unexpected Anthropic response format") from e
+
+
+_CALLERS = {"gemini": _call_gemini, "openai": _call_openai, "anthropic": _call_anthropic}
+
+
+# ----------------------------------------------------------------- fallback
+def fallback_guidance(profile, career, rec):
+    """Structured, rule-based explanation built only from the engine's facts."""
+    sk = rec["matched_skills"]
+    gaps = rec["missing_skills"]
+    parts = [f"{career['title']} is ranked #{rec['rank']} for you with a suitability score of {rec['total_score']:g}/100."]
+    parts.extend(rec["factors"][:3])
+    if gaps:
+        parts.append(f"The main things to work on are: {', '.join(gaps[:3])}.")
+    steps = [f"Learn {g}" for g in gaps[:3]] + career.get("next_steps", [])[:3]
+    return {
+        "career_explanation": " ".join(parts),
+        "strengths": ([f"You already know {s}" for s in sk[:4]] + [f"Interest in {i}" for i in rec["matched_interests"][:2]]) or ["Add skills and interests to your profile to see your strengths here."],
+        "skill_gaps": gaps[:6],
+        "recommended_skills": gaps[:5] or career["required_skills"][:3],
+        "learning_steps": steps[:6],
+        "project_suggestions": career.get("project_ideas", [])[:3],
+        "roadmap_summary": f"Start with the skill gaps above, build {career.get('project_ideas', ['a project'])[0]}, then publish your work and prepare for interviews.",
+    }
+
+
+# ----------------------------------------------------------------- public API
+def generate_guidance(cfg, profile, career, rec):
+    """Returns {source: 'ai'|'fallback', provider, model, message, data}."""
+    prov = provider_name(cfg)
+    if not is_configured(cfg):
+        return {"source": "fallback", "provider": prov, "model": None, "data": fallback_guidance(profile, career, rec),
+                "message": "AI is not configured (no AI_API_KEY). Showing a rule-based explanation instead."}
+    try:
+        text, model = _CALLERS[prov](cfg, build_prompt(profile, career, rec))
+        return {"source": "ai", "provider": prov, "model": model, "data": parse_and_validate(text), "message": None}
+    except AIError as exc:
+        log.warning("AI call failed (%s): %s", prov, str(exc)[:200])
+        return {"source": "fallback", "provider": prov, "model": None, "data": fallback_guidance(profile, career, rec),
+                "message": "The AI service could not be reached right now, so this is a rule-based explanation. You can retry."}
+    except Exception as exc:  # never crash the request
+        log.exception("Unexpected AI error: %s", exc)
+        return {"source": "fallback", "provider": prov, "model": None, "data": fallback_guidance(profile, career, rec),
+                "message": "Something went wrong with the AI service. Showing a rule-based explanation. You can retry."}

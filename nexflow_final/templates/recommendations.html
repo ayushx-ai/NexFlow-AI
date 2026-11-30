@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block title %}Career Recommendations - NexFlow AI{% endblock %}
+{% block page_title %}Career Recommendations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your career matches</h1><p class="muted">Profile &rarr; Score &rarr; Rank. Scores come from a transparent rule-based engine.</p></div>
+  <button class="btn btn-primary" id="gen-btn"><svg class="i"><use href="#i-refresh"/></svg><span>Generate recommendations</span></button></div>
+<div id="rec-alert"></div>
+<div class="toolbar hidden" id="rec-toolbar"><input class="input" id="rec-search" type="search" placeholder="Search careers..." aria-label="Search careers"><select class="select" id="rec-domain" aria-label="Filter by domain"><option value="">All domains</option></select></div>
+<div id="rec-chart"></div>
+<div id="rec-list" class="grid"><div class="loading-block"><div class="spinner"></div>Loading...</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/recommendations.js') }}"></script>{% endblock %}

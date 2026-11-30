@@ -1,0 +1,36 @@
+{% extends "app_base.html" %}
+{% block title %}My Profile - NexFlow AI{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your profile</h1><p class="muted">The more accurate your profile, the better your matches.</p></div>
+  <div class="completion"><div class="ring" id="comp-ring"></div><div><b>Profile completion</b><br><span class="muted" id="comp-text" style="font-size:.85rem">Loading...</span></div></div></div>
+<form id="profile-form" novalidate>
+  <div class="grid">
+    <div class="card"><div class="card-title"><h3>Personal &amp; education</h3></div>
+      <div class="form-grid">
+        <div class="field"><label for="p-name">Full name</label><input class="input" id="p-name" disabled><div class="field-hint">Change your name in Settings.</div></div>
+        <div class="field"><label for="p-email">Email</label><input class="input" id="p-email" disabled></div>
+        <div class="field"><label for="p-level">Education level</label><select class="select" id="p-level"><option value="">Select...</option></select></div>
+        <div class="field"><label for="p-degree">Degree / course</label><input class="input" id="p-degree" maxlength="80" placeholder="e.g. BCA, B.Tech CSE"></div>
+        <div class="field"><label for="p-year">Current academic year</label><select class="select" id="p-year"><option value="">Select...</option><option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year</option><option>Graduated</option></select></div>
+        <div class="field"><label for="p-inst">Institution <span class="muted">(optional)</span></label><input class="input" id="p-inst" maxlength="120" placeholder="Your college / university"></div>
+      </div></div>
+    <div class="card"><div class="card-title"><h3>Skills</h3><span class="badge badge-gray" id="skill-count">0 selected</span></div>
+      <div class="picker"><div class="chips" id="skill-chips" aria-label="Suggested skills"></div>
+        <div class="add-row"><input class="input" id="skill-input" maxlength="60" placeholder="Add your own skill and press Enter" aria-label="Custom skill"><button class="btn btn-outline" type="button" id="skill-add">Add</button></div>
+        <div class="chips" id="skill-custom"></div></div></div>
+    <div class="card"><div class="card-title"><h3>Interests</h3><span class="badge badge-gray" id="interest-count">0 selected</span></div>
+      <div class="picker"><div class="chips" id="interest-chips"></div></div></div>
+    <div class="card"><div class="card-title"><h3>Career goals &amp; preferences</h3></div>
+      <div class="form-grid">
+        <div class="field"><label for="g-domain">Preferred career domain</label><select class="select" id="g-domain"><option value="">Select...</option></select></div>
+        <div class="field"><label for="g-learn">Learning preference</label><select class="select" id="g-learn"><option value="">Select...</option></select></div>
+        <div class="field full"><label for="g-short">Short-term goal</label><textarea class="textarea" id="g-short" maxlength="500" placeholder="e.g. Get a data analyst internship this year"></textarea></div>
+        <div class="field full"><label for="g-long">Long-term goal</label><textarea class="textarea" id="g-long" maxlength="500" placeholder="e.g. Become an AI engineer at a product company"></textarea></div>
+        <div class="field full"><label for="g-notes">Other preferences <span class="muted">(optional)</span></label><input class="input" id="g-notes" maxlength="500" placeholder="e.g. remote work, startups, research"></div>
+      </div></div>
+  </div>
+  <div class="sticky-save"><span class="muted" id="save-state" style="align-self:center;font-size:.85rem"></span><button class="btn btn-outline" type="button" id="reset-btn">Discard changes</button><button class="btn btn-primary" type="submit" id="save-btn">Save profile</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

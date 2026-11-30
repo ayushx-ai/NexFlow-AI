@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block title %}Dashboard - NexFlow AI{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 id="welcome">Welcome back</h1><p class="muted">Here is where your career journey stands today.</p></div></div>
+<div id="dash"><div class="loading-block"><div class="spinner"></div>Loading your dashboard...</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block title %}AI Guidance - NexFlow AI{% endblock %}
+{% block page_title %}AI Guidance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Understand your recommendation</h1><p class="muted">AI explains why a career fits you. It never changes your score or rank.</p></div></div>
+<div class="toolbar"><select class="select" id="career-pick" aria-label="Choose a career" style="max-width:380px"><option value="">Choose a career...</option></select>
+  <button class="btn btn-primary" id="explain-btn"><svg class="i"><use href="#i-zap"/></svg><span>Explain this career</span></button></div>
+<div id="guide-out"><div class="empty card"><img src="{{ url_for('static', filename='images/logo/nexflow-icon.png') }}" alt=""><h3>Pick a career to get started</h3><p>Choose one of your recommended careers above and we will explain the match in plain language.</p></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/guidance.js') }}"></script>{% endblock %}

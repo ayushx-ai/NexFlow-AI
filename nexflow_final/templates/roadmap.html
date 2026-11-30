@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block title %}Learning Roadmap - NexFlow AI{% endblock %}
+{% block page_title %}Learning Roadmap{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 id="road-title">Your learning roadmap</h1><p class="muted">Tick off each step as you complete it - your progress is saved automatically.</p></div>
+  <div class="rec-actions"><select class="select hidden" id="road-pick" aria-label="Switch pathway" style="min-width:220px"></select><button class="btn btn-outline btn-sm hidden" id="regen-btn"><svg class="i"><use href="#i-refresh"/></svg>Refresh from profile</button></div></div>
+<div id="road-out"><div class="loading-block"><div class="spinner"></div>Loading...</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/roadmap.js') }}"></script>{% endblock %}

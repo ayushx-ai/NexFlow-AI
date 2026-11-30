@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block title %}My Progress - NexFlow AI{% endblock %}
+{% block page_title %}My Progress{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your progress</h1><p class="muted">Everything you have completed across your learning pathways.</p></div></div>
+<div id="prog-out"><div class="loading-block"><div class="spinner"></div>Loading...</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/progress.js') }}"></script>{% endblock %}

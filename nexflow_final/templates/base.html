@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NexFlow AI - Navigate Your Next{% endblock %}</title>
+  <meta name="description" content="NexFlow AI gives students personalised, explainable career pathway recommendations and learning roadmaps.">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>/* apply saved/OS theme before first paint (no flash) */
+    (function () { try { var t = localStorage.getItem('nexflow-theme'); if (t !== 'light' && t !== 'dark') { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  {% for f in ['variables', 'base', 'components'] %}<link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ f ~ '.css') }}">{% endfor %}
+  {% block css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include '_icons.html' %}
+  <a class="skip-link" href="#main">Skip to main content</a>
+  {% block body %}{% endblock %}
+  <div id="toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
