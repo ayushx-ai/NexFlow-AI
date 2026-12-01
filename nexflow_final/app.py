@@ -92,8 +92,11 @@ def create_app(test_config=None):
             db_ok = True
         except Exception:
             db_ok = False
-        return jsonify({"status": "ok" if db_ok else "degraded", "service": "NexFlow AI", "database": "connected" if db_ok else "unavailable",
-                        "ai_configured": bool(app.config.get("AI_API_KEY"))}), 200
+        body = {"status": "ok" if db_ok else "degraded", "service": "NexFlow AI", "database": "connected" if db_ok else "unavailable",
+                "ai_configured": bool(app.config.get("AI_API_KEY"))}
+        if not db_ok or not app.extensions.get("nexflow_db_ready"):
+            body["hint"] = app.extensions.get("nexflow_db_error", "not initialised yet")  # error type only, never secrets
+        return jsonify(body), 200
 
     return app
 
