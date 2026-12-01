@@ -54,6 +54,26 @@ def _http(url, payload=None, headers=None, timeout=30, method="POST"):
         raise AIError(str(e)) from e
 
 
+def explain_error(text):
+    """Map a raw provider error to a short, safe, human reason (never echoes keys or response bodies)."""
+    t = (text or "").lower()
+    if "api key not valid" in t or "api_key_invalid" in t or "invalid api key" in t or "incorrect api key" in t or "http 401" in t:
+        return "key_invalid", "The API key was rejected as invalid or expired. Create a new key and update AI_API_KEY."
+    if "http 403" in t or "permission" in t or "not enabled" in t:
+        return "key_forbidden", "The API key is not allowed to use this AI service. Create a new key in Google AI Studio."
+    if "http 429" in t or "quota" in t or "rate limit" in t or "resource_exhausted" in t:
+        return "quota", "AI usage limit reached for now. Wait a minute and retry."
+    if "http 404" in t or "not found" in t or "no gemini model" in t or "no longer available" in t:
+        return "model", "No usable AI model was found for this key."
+    if "timed out" in t or "timeout" in t:
+        return "timeout", "The AI service took too long to answer."
+    if "http 5" in t:
+        return "provider", "The AI provider is having problems right now."
+    if "did not return json" in t or "invalid json" in t or "missing explanation" in t or "unexpected" in t:
+        return "format", "The AI answer was not in the expected format."
+    return "network", "The AI service could not be reached."
+
+
 def is_configured(cfg):
     return bool(cfg.get("AI_API_KEY"))
 
@@ -233,9 +253,10 @@ def generate_guidance(cfg, profile, career, rec):
         text, model = _CALLERS[prov](cfg, build_prompt(profile, career, rec))
         return {"source": "ai", "provider": prov, "model": model, "data": parse_and_validate(text), "message": None}
     except AIError as exc:
-        log.warning("AI call failed (%s): %s", prov, str(exc)[:200])
-        return {"source": "fallback", "provider": prov, "model": None, "data": fallback_guidance(profile, career, rec),
-                "message": "The AI service could not be reached right now, so this is a rule-based explanation. You can retry."}
+        code, reason = explain_error(str(exc))
+        log.warning("AI call failed (%s, %s): %s", prov, code, str(exc)[:200])
+        return {"source": "fallback", "provider": prov, "model": None, "error_code": code, "data": fallback_guidance(profile, career, rec),
+                "message": f"AI is unavailable right now: {reason} This is a rule-based explanation. You can retry."}
     except Exception as exc:  # never crash the request
         log.exception("Unexpected AI error: %s", exc)
         return {"source": "fallback", "provider": prov, "model": None, "data": fallback_guidance(profile, career, rec),
