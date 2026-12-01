@@ -11,6 +11,7 @@ AI_BASE_URL), anthropic. Only the standard library is used for HTTP.
 import json
 import logging
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -61,6 +62,8 @@ def explain_error(text):
         return "key_invalid", "The API key was rejected as invalid or expired. Create a new key and update AI_API_KEY."
     if "http 403" in t or "permission" in t or "not enabled" in t:
         return "key_forbidden", "The API key is not allowed to use this AI service. Create a new key in Google AI Studio."
+    if "high demand" in t or "unavailable" in t or "http 503" in t:
+        return "busy", "Google's AI model is under heavy demand right now (temporary). Please retry in a minute."
     if "http 429" in t or "quota" in t or "rate limit" in t or "resource_exhausted" in t:
         return "quota", "AI usage limit reached for now. Wait a minute and retry."
     if "http 404" in t or "not found" in t or "no gemini model" in t or "no longer available" in t:
@@ -143,54 +146,68 @@ def parse_and_validate(text):
 
 
 # ----------------------------------------------------------------- providers
-def _gemini_models(cfg, base):
-    data = _http(f"{base}/models?pageSize=200", headers={"x-goog-api-key": cfg["AI_API_KEY"]}, method="GET", timeout=cfg.get("AI_TIMEOUT", 30))
-    best = []
+RETRYABLE = ("http 503", "http 429", "http 500", "http 502", "http 504", "unavailable", "high demand", "timed out", "timeout", "resource_exhausted")
+
+
+def _gemini_models(cfg, base, timeout=10):
+    """Models this key can use, best first: newest Flash, then newest Flash-Lite (extra fallbacks)."""
+    data = _http(f"{base}/models?pageSize=200", headers={"x-goog-api-key": cfg["AI_API_KEY"]}, method="GET", timeout=timeout)
+    found = []
     for m in data.get("models", []):
         name = m.get("name", "").replace("models/", "")
         if "generateContent" not in m.get("supportedGenerationMethods", []):
             continue
-        match = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash", name)
+        match = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash(-lite)?", name)
         if match:
-            best.append((float(match.group(1)), name))
-    best.sort(reverse=True)
-    return [n for _, n in best]
+            found.append((bool(match.group(2)), -float(match.group(1)), name))
+    found.sort()
+    return [n for _, _, n in found]
 
 
 def _call_gemini(cfg, prompt):
+    """Try the configured/cached model first; on 'model busy' (503/429) or 'model gone' (404) move to the next
+    available model. Total time is capped below the web server's 30 s worker limit."""
     base = (cfg.get("AI_BASE_URL") or GEMINI_BASE).rstrip("/")
     key = cfg["AI_API_KEY"]
     configured = cfg.get("AI_MODEL", "").strip()
     cached = _discovered.get(key[-8:])
-    candidates = []
-    if configured and not RETIRED_GEMINI.match(configured):
-        candidates.append(configured)
-    if cached and cached not in candidates:
-        candidates.append(cached)
-    tried_discovery = False
-    last = None
+    order = [m for m in (configured if configured and not RETIRED_GEMINI.match(configured) else None, cached) if m]
+    order = list(dict.fromkeys(order))
+    deadline = time.monotonic() + cfg.get("AI_BUDGET", 22)
+    discovered, last, i = False, None, 0
     while True:
-        for model in candidates:
-            try:
-                data = _http(f"{base}/models/{model}:generateContent",
-                             {"contents": [{"parts": [{"text": prompt}]}],
-                              "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}},
-                             {"x-goog-api-key": key}, cfg.get("AI_TIMEOUT", 30))
-                parts = data["candidates"][0]["content"]["parts"]
-                _discovered[key[-8:]] = model
-                return "".join(p.get("text", "") for p in parts), model
-            except AIError as e:
-                last = e
-                if not any(c in str(e) for c in ("HTTP 404", "HTTP 400", "not found", "no longer available")):
-                    raise
-            except (KeyError, IndexError) as e:
-                raise AIError("Unexpected Gemini response format") from e
-        if tried_discovery:
-            raise last or AIError("No usable Gemini model found")
-        tried_discovery = True  # configured model retired/unknown -> ask Google what is available now
-        candidates = [m for m in _gemini_models(cfg, base) if m not in candidates][:3]
-        if not candidates:
-            raise last or AIError("No Gemini model available for this API key")
+        if i >= len(order):
+            if discovered:
+                raise last or AIError("No Gemini model available for this API key")
+            discovered = True  # ask Google which models exist right now
+            for m in _gemini_models(cfg, base, max(3, min(10, deadline - time.monotonic()))):
+                if m not in order:
+                    order.append(m)
+            order = order[:6]
+            if i >= len(order):
+                raise last or AIError("No Gemini model available for this API key")
+        model = order[i]
+        i += 1
+        remaining = deadline - time.monotonic()
+        if remaining < 4:
+            raise last or AIError("The AI request timed out")
+        try:
+            data = _http(f"{base}/models/{model}:generateContent",
+                         {"contents": [{"parts": [{"text": prompt}]}],
+                          "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}},
+                         {"x-goog-api-key": key}, min(cfg.get("AI_TIMEOUT", 30), remaining))
+            parts = data["candidates"][0]["content"]["parts"]
+            _discovered[key[-8:]] = model
+            return "".join(p.get("text", "") for p in parts), model
+        except AIError as e:
+            last = e
+            low = str(e).lower()
+            gone = any(c in low for c in ("http 404", "not found", "no longer available")) or ("http 400" in low and "api key" not in low)
+            if not (gone or any(c in low for c in RETRYABLE)):
+                raise
+            log.info("Gemini model %s skipped (%s); trying next", model, str(e)[:60].replace("\n", " "))
+        except (KeyError, IndexError, TypeError) as e:
+            raise AIError("Unexpected Gemini response format") from e
 
 
 def _call_openai(cfg, prompt):
